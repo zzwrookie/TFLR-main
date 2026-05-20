@@ -1,0 +1,113 @@
+window_name,label,field,value,count,share
+Browser_Extension_Drakon_Dropper,1,action,EVENT_RECVFROM,178820,0.5974926825356518
+Browser_Extension_Drakon_Dropper,1,action,EVENT_CONNECT,51326,0.17149597038264658
+Browser_Extension_Drakon_Dropper,1,action,EVENT_RECVMSG,35100,0.117279908047206
+Browser_Extension_Drakon_Dropper,1,action,EVENT_SENDMSG,28303,0.09456903810427554
+Browser_Extension_Drakon_Dropper,1,action,EVENT_OPEN,4137,0.013822990871546759
+Browser_Extension_Drakon_Dropper,1,action,EVENT_SENDTO,952,0.003180925141337325
+Browser_Extension_Drakon_Dropper,1,action,EVENT_READ,526,0.0017575279667473036
+Browser_Extension_Drakon_Dropper,1,action,EVENT_WRITE,96,0.0003207655604709908
+Browser_Extension_Drakon_Dropper,1,action,EVENT_CLONE,21,7.016746635302923e-05
+Browser_Extension_Drakon_Dropper,1,action,EVENT_EXECUTE,3,1.0023923764718462e-05
+Browser_Extension_Drakon_Dropper,1,object_type,netflow,294501,0.9840185242111172
+Browser_Extension_Drakon_Dropper,1,object_type,file,4762,0.015911308322529773
+Browser_Extension_Drakon_Dropper,1,object_type,process,21,7.016746635302923e-05
+Browser_Extension_Drakon_Dropper,1,text,A_PROC EXE_fluxbox DIR_bin EVENT_RECVFROM O_NET NET_na,154360,0.5157642907739806
+Browser_Extension_Drakon_Dropper,1,text,A_PROC EXE_mail DIR_log EVENT_CONNECT O_NET NET_na,49884,0.16667780435973858
+Browser_Extension_Drakon_Dropper,1,text,A_PROC EXE_thunderbird DIR_thunderbird EVENT_RECVFROM O_NET NET_na,18545,0.06196455540556796
+Browser_Extension_Drakon_Dropper,1,text,A_PROC EXE_firefox DIR_firefox ARG_firefox EVENT_SENDMSG O_NET NET_na,16121,0.05386522500367544
+Browser_Extension_Drakon_Dropper,1,text,A_PROC EXE_firefox DIR_firefox ARG_firefox EVENT_RECVMSG O_NET NET_na,15178,0.050714371633632266
+Browser_Extension_Drakon_Dropper,1,text,A_PROC EXE_console_kit_daemon DIR_sbin FLAG_no_daemon EVENT_RECVMSG O_NET NET_na,6418,0.021444514240654362
+Browser_Extension_Drakon_Dropper,1,text,A_PROC EXE_console_kit_daemon DIR_sbin FLAG_no_daemon EVENT_SENDMSG O_NET NET_na,6111,0.020418732708731506
+Browser_Extension_Drakon_Dropper,1,text,A_PROC EXE_firefox DIR_firefox FLAG_contentproc FLAG_childid_N_1 FLAG_isforbrowser FLAG_intprefs_L_33_64 FLAG_boolprefs_L_129p FLAG_stringprefs_L_5_8 EVENT_RECVMSG O_NET NET_na,3672,0.012269282688015398
+Browser_Extension_Drakon_Dropper,1,text,A_PROC EXE_firefox DIR_firefox ARG_firefox EVENT_RECVFROM O_NET NET_na,3186,0.010645407038131006
+Browser_Extension_Drakon_Dropper,1,text,A_PROC EXE_networkmanager DIR_sbin EVENT_RECVMSG O_NET NET_na,2355,0.007868780155303992
+Browser_Extension_Drakon_Dropper,2,action,EVENT_RECVFROM,526,0.7346368715083799
+Browser_Extension_Drakon_Dropper,2,action,EVENT_SENDTO,88,0.12290502793296089
+Browser_Extension_Drakon_Dropper,2,action,EVENT_CLONE,37,0.051675977653631286
+Browser_Extension_Drakon_Dropper,2,action,EVENT_OPEN,31,0.04329608938547486
+Browser_Extension_Drakon_Dropper,2,action,EVENT_READ,13,0.018156424581005588
+Browser_Extension_Drakon_Dropper,2,action,EVENT_WRITE,11,0.015363128491620111
+Browser_Extension_Drakon_Dropper,2,action,EVENT_EXECUTE,8,0.0111731843575419
+Browser_Extension_Drakon_Dropper,2,action,EVENT_CONNECT,2,0.002793296089385475
+Browser_Extension_Drakon_Dropper,2,object_type,netflow,616,0.8603351955307262
+Browser_Extension_Drakon_Dropper,2,object_type,file,63,0.08798882681564246
+Browser_Extension_Drakon_Dropper,2,object_type,process,37,0.051675977653631286
+Browser_Extension_Drakon_Dropper,2,text,A_PROC EXE_firefox DIR_firefox ARG_firefox EVENT_RECVFROM O_NET IP_141_43_176_203,329,0.4594972067039106
+Browser_Extension_Drakon_Dropper,2,text,A_PROC EXE_gtcache DIR_native_messaging_hos EVENT_RECVFROM O_NET IP_146_153_68_151,104,0.1452513966480447
+Browser_Extension_Drakon_Dropper,2,text,A_PROC EXE_gtcache DIR_native_messaging_hos EVENT_SENDTO O_NET IP_146_153_68_151,54,0.07541899441340782
+Browser_Extension_Drakon_Dropper,2,text,A_PROC EXE_profile DIR_admin EVENT_RECVFROM O_NET IP_161_116_88_72,51,0.0712290502793296
+Browser_Extension_Drakon_Dropper,2,text,A_PROC EXE_mail DIR_log EVENT_RECVFROM O_NET IP_149_52_198_23,40,0.055865921787709494
+Browser_Extension_Drakon_Dropper,2,text,A_PROC EXE_mail DIR_log EVENT_SENDTO O_NET IP_149_52_198_23,30,0.04189944134078212
+Browser_Extension_Drakon_Dropper,2,text,A_PROC EXE_dash DIR_bin FLAG_c_gtcache ARG_sh ARG_null ARG_arg EVENT_CLONE O_PROC EXE_gtcache DIR_native_messaging_hos,29,0.040502793296089384
+Browser_Extension_Drakon_Dropper,2,text,A_PROC EXE_firefox DIR_firefox ARG_firefox EVENT_READ O_FILE ROOT_etc DIR_native_messaging_hos PATH_passwordfile_dat,13,0.018156424581005588
+Browser_Extension_Drakon_Dropper,2,text,A_PROC EXE_firefox DIR_firefox ARG_firefox EVENT_OPEN O_FILE ROOT_etc DIR_native_messaging_hos PATH_passwordfile_dat,10,0.013966480446927373
+Browser_Extension_Drakon_Dropper,2,text,A_PROC EXE_firefox DIR_firefox ARG_firefox EVENT_OPEN O_FILE ROOT_etc DIR_etc PATH_ld_so,9,0.012569832402234637
+Firefox_Backdoor_Drakon_In_Memory,0,action,EVENT_RECVFROM,18019,0.9033891507069086
+Firefox_Backdoor_Drakon_In_Memory,0,action,EVENT_READ,882,0.0442193923593703
+Firefox_Backdoor_Drakon_In_Memory,0,action,EVENT_OPEN,718,0.03599719241953274
+Firefox_Backdoor_Drakon_In_Memory,0,action,EVENT_WRITE,254,0.012734382833650857
+Firefox_Backdoor_Drakon_In_Memory,0,action,EVENT_CLONE,26,0.0013035195026571743
+Firefox_Backdoor_Drakon_In_Memory,0,action,EVENT_SENDTO,21,0.0010528426752231023
+Firefox_Backdoor_Drakon_In_Memory,0,action,EVENT_EXECUTE,15,0.000752030482302216
+Firefox_Backdoor_Drakon_In_Memory,0,action,EVENT_CONNECT,10,0.000501353654868144
+Firefox_Backdoor_Drakon_In_Memory,0,action,EVENT_RECVMSG,1,5.01353654868144e-05
+Firefox_Backdoor_Drakon_In_Memory,0,object_type,netflow,18051,0.9049934824024867
+Firefox_Backdoor_Drakon_In_Memory,0,object_type,file,1869,0.0937029980948561
+Firefox_Backdoor_Drakon_In_Memory,0,object_type,process,26,0.0013035195026571743
+Firefox_Backdoor_Drakon_In_Memory,0,text,A_PROC EXE_fluxbox DIR_bin EVENT_RECVFROM O_NET NET_na,17977,0.9012834653564624
+Firefox_Backdoor_Drakon_In_Memory,0,text,A_PROC EXE_sshd DIR_sbin ARG_num EVENT_WRITE O_FILE ROOT_dev DIR_dev PATH_null,86,0.004311641431866038
+Firefox_Backdoor_Drakon_In_Memory,0,text,A_PROC EXE_sshd DIR_sbin ARG_num EVENT_OPEN O_FILE ROOT_dev DIR_dev PATH_null,80,0.004010829238945152
+Firefox_Backdoor_Drakon_In_Memory,0,text,A_PROC EXE_bash DIR_bin EVENT_READ O_FILE ROOT_proc DIR_num PATH_stat,73,0.0036598816805374513
+Firefox_Backdoor_Drakon_In_Memory,0,text,A_PROC EXE_bash DIR_bin EVENT_READ O_FILE ROOT_proc DIR_num PATH_statm,69,0.0034593402185901937
+Firefox_Backdoor_Drakon_In_Memory,0,text,A_PROC EXE_bash DIR_bin EVENT_WRITE O_FILE ROOT_dev DIR_pts PATH_num,49,0.0024566329088539056
+Firefox_Backdoor_Drakon_In_Memory,0,text,A_PROC EXE_bash DIR_bin EVENT_OPEN O_FILE ROOT_proc DIR_num PATH_stat,38,0.0019051438884989471
+Firefox_Backdoor_Drakon_In_Memory,0,text,A_PROC EXE_bash DIR_bin EVENT_OPEN O_FILE ROOT_proc DIR_num PATH_statm,33,0.0016544670610648751
+Firefox_Backdoor_Drakon_In_Memory,0,text,A_PROC EXE_sshd DIR_sbin ARG_admin ARG_priv EVENT_READ O_FILE ROOT_dev DIR_dev PATH_ptmx,23,0.001153113406196731
+Firefox_Backdoor_Drakon_In_Memory,0,text,A_PROC EXE_firefox DIR_firefox ARG_firefox EVENT_READ O_FILE ROOT_etc DIR_etc PATH_hosts,22,0.0011029780407099167
+Firefox_Backdoor_Drakon_In_Memory,1,action,EVENT_RECVFROM,183353,0.7195957613814756
+Firefox_Backdoor_Drakon_In_Memory,1,action,EVENT_RECVMSG,33266,0.13055729984301412
+Firefox_Backdoor_Drakon_In_Memory,1,action,EVENT_SENDMSG,26170,0.10270800627943485
+Firefox_Backdoor_Drakon_In_Memory,1,action,EVENT_OPEN,6036,0.023689167974882262
+Firefox_Backdoor_Drakon_In_Memory,1,action,EVENT_READ,2705,0.010616169544740973
+Firefox_Backdoor_Drakon_In_Memory,1,action,EVENT_CONNECT,1776,0.006970172684458399
+Firefox_Backdoor_Drakon_In_Memory,1,action,EVENT_SENDTO,1190,0.00467032967032967
+Firefox_Backdoor_Drakon_In_Memory,1,action,EVENT_WRITE,157,0.0006161695447409733
+Firefox_Backdoor_Drakon_In_Memory,1,action,EVENT_CLONE,143,0.0005612244897959184
+Firefox_Backdoor_Drakon_In_Memory,1,action,EVENT_EXECUTE,4,1.5698587127158555e-05
+Firefox_Backdoor_Drakon_In_Memory,1,object_type,netflow,245755,0.9645015698587127
+Firefox_Backdoor_Drakon_In_Memory,1,object_type,file,8902,0.03493720565149137
+Firefox_Backdoor_Drakon_In_Memory,1,object_type,process,143,0.0005612244897959184
+Firefox_Backdoor_Drakon_In_Memory,1,text,A_PROC EXE_fluxbox DIR_bin EVENT_RECVFROM O_NET NET_na,153589,0.6027825745682889
+Firefox_Backdoor_Drakon_In_Memory,1,text,A_PROC EXE_thunderbird DIR_thunderbird EVENT_RECVFROM O_NET NET_na,16494,0.06473312401883831
+Firefox_Backdoor_Drakon_In_Memory,1,text,A_PROC EXE_firefox DIR_firefox ARG_firefox EVENT_SENDMSG O_NET NET_na,13319,0.0522723704866562
+Firefox_Backdoor_Drakon_In_Memory,1,text,A_PROC EXE_firefox DIR_firefox ARG_firefox EVENT_RECVMSG O_NET NET_na,12507,0.04908555729984301
+Firefox_Backdoor_Drakon_In_Memory,1,text,A_PROC EXE_console_kit_daemon DIR_sbin FLAG_no_daemon EVENT_RECVMSG O_NET NET_na,6028,0.023657770800627944
+Firefox_Backdoor_Drakon_In_Memory,1,text,A_PROC EXE_crashreporter DIR_firefox ARG_uuid_dmp EVENT_RECVFROM O_NET NET_na,5762,0.022613814756671898
+Firefox_Backdoor_Drakon_In_Memory,1,text,A_PROC EXE_console_kit_daemon DIR_sbin FLAG_no_daemon EVENT_SENDMSG O_NET NET_na,5734,0.02250392464678179
+Firefox_Backdoor_Drakon_In_Memory,1,text,A_PROC EXE_firefox DIR_firefox FLAG_contentproc FLAG_childid_N_1 FLAG_isforbrowser FLAG_intprefs_L_33_64 FLAG_boolprefs_L_129p FLAG_stringprefs_L_5_8 EVENT_RECVMSG O_NET NET_na,5728,0.02248037676609105
+Firefox_Backdoor_Drakon_In_Memory,1,text,A_PROC EXE_firefox DIR_firefox ARG_firefox EVENT_RECVFROM O_NET NET_na,4642,0.018218210361067504
+Firefox_Backdoor_Drakon_In_Memory,1,text,A_PROC EXE_networkmanager DIR_sbin EVENT_RECVMSG O_NET NET_na,2076,0.00814756671899529
+Firefox_Backdoor_Drakon_In_Memory,2,action,EVENT_RECVFROM,24911,0.9864179931891978
+Firefox_Backdoor_Drakon_In_Memory,2,action,EVENT_SENDTO,108,0.0042765502494654314
+Firefox_Backdoor_Drakon_In_Memory,2,action,EVENT_OPEN,69,0.00273224043715847
+Firefox_Backdoor_Drakon_In_Memory,2,action,EVENT_CLONE,43,0.0017027005622871625
+Firefox_Backdoor_Drakon_In_Memory,2,action,EVENT_SENDMSG,34,0.0013463213748317099
+Firefox_Backdoor_Drakon_In_Memory,2,action,EVENT_CONNECT,33,0.0013067236873366595
+Firefox_Backdoor_Drakon_In_Memory,2,action,EVENT_RECVMSG,26,0.0010295398748713074
+Firefox_Backdoor_Drakon_In_Memory,2,action,EVENT_WRITE,16,0.0006335629999208046
+Firefox_Backdoor_Drakon_In_Memory,2,action,EVENT_READ,12,0.0004751722499406035
+Firefox_Backdoor_Drakon_In_Memory,2,action,EVENT_EXECUTE,2,7.919537499010058e-05
+Firefox_Backdoor_Drakon_In_Memory,2,object_type,netflow,25112,0.9943771283757029
+Firefox_Backdoor_Drakon_In_Memory,2,object_type,file,99,0.003920171062009979
+Firefox_Backdoor_Drakon_In_Memory,2,object_type,process,43,0.0017027005622871625
+Firefox_Backdoor_Drakon_In_Memory,2,text,A_PROC EXE_fluxbox DIR_bin EVENT_RECVFROM O_NET NET_na,24219,0.9590163934426229
+Firefox_Backdoor_Drakon_In_Memory,2,text,A_PROC EXE_fluxbox DIR_bin EVENT_RECVFROM O_NET IP_141_43_176_203,442,0.01750217787281223
+Firefox_Backdoor_Drakon_In_Memory,2,text,A_PROC EXE_firefox DIR_firefox ARG_firefox EVENT_RECVFROM O_NET IP_146_153_68_151,143,0.005662469311792192
+Firefox_Backdoor_Drakon_In_Memory,2,text,A_PROC EXE_profile DIR_admin EVENT_RECVFROM O_NET IP_161_116_88_72,70,0.00277183812465352
+Firefox_Backdoor_Drakon_In_Memory,2,text,A_PROC EXE_fluxbox DIR_bin EVENT_OPEN O_FILE ROOT_etc DIR_etc PATH_ld_so,43,0.0017027005622871625
+Firefox_Backdoor_Drakon_In_Memory,2,text,A_PROC EXE_firefox DIR_firefox ARG_firefox EVENT_SENDTO O_NET IP_146_153_68_151,42,0.001663102874792112
+Firefox_Backdoor_Drakon_In_Memory,2,text,A_PROC EXE_clean DIR_admin EVENT_RECVFROM O_NET IP_161_116_88_72,37,0.0014651144373168607
+Firefox_Backdoor_Drakon_In_Memory,2,text,A_PROC EXE_fluxbox DIR_bin EVENT_SENDMSG O_NET NET_na,34,0.0013463213748317099
+Firefox_Backdoor_Drakon_In_Memory,2,text,A_PROC EXE_clean DIR_admin ARG_deleted ARG_clean EVENT_SENDTO O_NET IP_161_116_88_72,32,0.0012671259998416093
+Firefox_Backdoor_Drakon_In_Memory,2,text,A_PROC EXE_fluxbox DIR_bin EVENT_CONNECT O_NET NET_na,27,0.0010691375623663579

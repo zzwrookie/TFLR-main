@@ -1,0 +1,19 @@
+code,status,node_type,short_name,full_label,weighted_degree
+F1,malicious_only,file,glx_alsa_675,/dev/glx_alsa_675,46.0
+F2,malicious_only,file,ld.so.cache,/etc/ld.so.cache,45.0
+F3,benign_only,file,stat,/proc/6/stat,2.0
+F4,benign_only,file,stat,/proc/1872/stat,2.0
+F5,benign_only,file,stat,/proc/40/stat,2.0
+F6,benign_only,file,statm,/proc/1676/statm,2.0
+N1,malicious_only,netflow,NA,NA,24322.0
+N2,malicious_only,netflow,141.43.176.203,141.43.176.203,225.0
+N3,malicious_only,netflow,141.43.176.203,141.43.176.203,221.0
+N4,malicious_only,netflow,146.153.68.151,146.153.68.151,103.0
+N5,malicious_only,netflow,146.153.68.151,146.153.68.151,84.0
+N6,malicious_only,netflow,161.116.88.72,161.116.88.72,83.0
+P1,malicious_only,process,fluxbox,/usr/bin/fluxbox fluxbox,19061.0
+P2,malicious_only,process,fluxbox,/usr/bin/fluxbox fluxbox,5794.0
+P3,malicious_only,process,firefox,/home/admin/Downloads/firefox/firefox /usr/bin/firefox,75.0
+P4,malicious_only,process,profile,/home/admin/profile /home/admin/profile,69.0
+P5,malicious_only,process,firefox,/home/admin/Downloads/firefox/firefox /usr/bin/firefox,66.0
+P6,benign_only,process,bash,/bin/bash -bash,96.0

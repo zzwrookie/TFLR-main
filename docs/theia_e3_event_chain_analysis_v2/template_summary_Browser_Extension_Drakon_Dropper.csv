@@ -1,0 +1,21 @@
+window_name,label,text,count,share,overlap_with_benign_template,overlap_with_suspect_template,contains_explicit_ip,contains_anonymous_netflow,contains_sensitive_path
+Browser_Extension_Drakon_Dropper,suspect,A_PROC EXE_fluxbox DIR_bin EVENT_RECVFROM O_NET NET_na,154360,0.5157642907739806,False,False,False,True,False
+Browser_Extension_Drakon_Dropper,suspect,A_PROC EXE_mail DIR_log EVENT_CONNECT O_NET NET_na,49884,0.16667780435973858,False,False,False,True,False
+Browser_Extension_Drakon_Dropper,suspect,A_PROC EXE_thunderbird DIR_thunderbird EVENT_RECVFROM O_NET NET_na,18545,0.06196455540556796,False,False,False,True,False
+Browser_Extension_Drakon_Dropper,suspect,A_PROC EXE_firefox DIR_firefox ARG_firefox EVENT_SENDMSG O_NET NET_na,16121,0.05386522500367544,False,False,False,True,False
+Browser_Extension_Drakon_Dropper,suspect,A_PROC EXE_firefox DIR_firefox ARG_firefox EVENT_RECVMSG O_NET NET_na,15178,0.050714371633632266,False,False,False,True,False
+Browser_Extension_Drakon_Dropper,suspect,A_PROC EXE_console_kit_daemon DIR_sbin FLAG_no_daemon EVENT_RECVMSG O_NET NET_na,6418,0.021444514240654362,False,False,False,True,False
+Browser_Extension_Drakon_Dropper,suspect,A_PROC EXE_console_kit_daemon DIR_sbin FLAG_no_daemon EVENT_SENDMSG O_NET NET_na,6111,0.020418732708731506,False,False,False,True,False
+Browser_Extension_Drakon_Dropper,suspect,A_PROC EXE_firefox DIR_firefox FLAG_contentproc FLAG_childid_N_1 FLAG_isforbrowser FLAG_intprefs_L_33_64 FLAG_boolprefs_L_129p FLAG_stringprefs_L_5_8 EVENT_RECVMSG O_NET NET_na,3672,0.012269282688015398,False,False,False,True,False
+Browser_Extension_Drakon_Dropper,suspect,A_PROC EXE_firefox DIR_firefox ARG_firefox EVENT_RECVFROM O_NET NET_na,3186,0.010645407038131006,False,False,False,True,False
+Browser_Extension_Drakon_Dropper,suspect,A_PROC EXE_networkmanager DIR_sbin EVENT_RECVMSG O_NET NET_na,2355,0.007868780155303992,False,False,False,True,False
+Browser_Extension_Drakon_Dropper,malicious,A_PROC EXE_firefox DIR_firefox ARG_firefox EVENT_RECVFROM O_NET IP_141_43_176_203,329,0.4594972067039106,False,False,True,False,False
+Browser_Extension_Drakon_Dropper,malicious,A_PROC EXE_gtcache DIR_native_messaging_hos EVENT_RECVFROM O_NET IP_146_153_68_151,104,0.1452513966480447,False,False,True,False,True
+Browser_Extension_Drakon_Dropper,malicious,A_PROC EXE_gtcache DIR_native_messaging_hos EVENT_SENDTO O_NET IP_146_153_68_151,54,0.07541899441340782,False,False,True,False,True
+Browser_Extension_Drakon_Dropper,malicious,A_PROC EXE_profile DIR_admin EVENT_RECVFROM O_NET IP_161_116_88_72,51,0.0712290502793296,False,False,True,False,False
+Browser_Extension_Drakon_Dropper,malicious,A_PROC EXE_mail DIR_log EVENT_RECVFROM O_NET IP_149_52_198_23,40,0.055865921787709494,False,False,True,False,False
+Browser_Extension_Drakon_Dropper,malicious,A_PROC EXE_mail DIR_log EVENT_SENDTO O_NET IP_149_52_198_23,30,0.04189944134078212,False,False,True,False,False
+Browser_Extension_Drakon_Dropper,malicious,A_PROC EXE_dash DIR_bin FLAG_c_gtcache ARG_sh ARG_null ARG_arg EVENT_CLONE O_PROC EXE_gtcache DIR_native_messaging_hos,29,0.040502793296089384,False,False,False,False,True
+Browser_Extension_Drakon_Dropper,malicious,A_PROC EXE_firefox DIR_firefox ARG_firefox EVENT_READ O_FILE ROOT_etc DIR_native_messaging_hos PATH_passwordfile_dat,13,0.018156424581005588,False,True,False,False,True
+Browser_Extension_Drakon_Dropper,malicious,A_PROC EXE_firefox DIR_firefox ARG_firefox EVENT_OPEN O_FILE ROOT_etc DIR_native_messaging_hos PATH_passwordfile_dat,10,0.013966480446927373,False,True,False,False,True
+Browser_Extension_Drakon_Dropper,malicious,A_PROC EXE_firefox DIR_firefox ARG_firefox EVENT_OPEN O_FILE ROOT_etc DIR_etc PATH_ld_so,9,0.012569832402234637,False,True,False,False,True

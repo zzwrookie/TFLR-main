@@ -1,0 +1,31 @@
+window_name,label,text,count,share,overlap_with_benign_template,overlap_with_suspect_template,contains_explicit_ip,contains_anonymous_netflow,contains_sensitive_path
+Firefox_Backdoor_Drakon_In_Memory,benign,A_PROC EXE_fluxbox DIR_bin EVENT_RECVFROM O_NET NET_na,17977,0.9012834653564624,False,True,False,True,False
+Firefox_Backdoor_Drakon_In_Memory,benign,A_PROC EXE_sshd DIR_sbin ARG_num EVENT_WRITE O_FILE ROOT_dev DIR_dev PATH_null,86,0.004311641431866038,False,False,False,False,False
+Firefox_Backdoor_Drakon_In_Memory,benign,A_PROC EXE_sshd DIR_sbin ARG_num EVENT_OPEN O_FILE ROOT_dev DIR_dev PATH_null,80,0.004010829238945152,False,False,False,False,False
+Firefox_Backdoor_Drakon_In_Memory,benign,A_PROC EXE_bash DIR_bin EVENT_READ O_FILE ROOT_proc DIR_num PATH_stat,73,0.0036598816805374513,False,False,False,False,False
+Firefox_Backdoor_Drakon_In_Memory,benign,A_PROC EXE_bash DIR_bin EVENT_READ O_FILE ROOT_proc DIR_num PATH_statm,69,0.0034593402185901937,False,False,False,False,False
+Firefox_Backdoor_Drakon_In_Memory,benign,A_PROC EXE_bash DIR_bin EVENT_WRITE O_FILE ROOT_dev DIR_pts PATH_num,49,0.0024566329088539056,False,False,False,False,False
+Firefox_Backdoor_Drakon_In_Memory,benign,A_PROC EXE_bash DIR_bin EVENT_OPEN O_FILE ROOT_proc DIR_num PATH_stat,38,0.0019051438884989471,False,False,False,False,False
+Firefox_Backdoor_Drakon_In_Memory,benign,A_PROC EXE_bash DIR_bin EVENT_OPEN O_FILE ROOT_proc DIR_num PATH_statm,33,0.0016544670610648751,False,False,False,False,False
+Firefox_Backdoor_Drakon_In_Memory,benign,A_PROC EXE_sshd DIR_sbin ARG_admin ARG_priv EVENT_READ O_FILE ROOT_dev DIR_dev PATH_ptmx,23,0.001153113406196731,False,False,False,False,False
+Firefox_Backdoor_Drakon_In_Memory,benign,A_PROC EXE_firefox DIR_firefox ARG_firefox EVENT_READ O_FILE ROOT_etc DIR_etc PATH_hosts,22,0.0011029780407099167,False,False,False,False,False
+Firefox_Backdoor_Drakon_In_Memory,suspect,A_PROC EXE_fluxbox DIR_bin EVENT_RECVFROM O_NET NET_na,153589,0.6027825745682889,True,False,False,True,False
+Firefox_Backdoor_Drakon_In_Memory,suspect,A_PROC EXE_thunderbird DIR_thunderbird EVENT_RECVFROM O_NET NET_na,16494,0.06473312401883831,False,False,False,True,False
+Firefox_Backdoor_Drakon_In_Memory,suspect,A_PROC EXE_firefox DIR_firefox ARG_firefox EVENT_SENDMSG O_NET NET_na,13319,0.0522723704866562,False,False,False,True,False
+Firefox_Backdoor_Drakon_In_Memory,suspect,A_PROC EXE_firefox DIR_firefox ARG_firefox EVENT_RECVMSG O_NET NET_na,12507,0.04908555729984301,False,False,False,True,False
+Firefox_Backdoor_Drakon_In_Memory,suspect,A_PROC EXE_console_kit_daemon DIR_sbin FLAG_no_daemon EVENT_RECVMSG O_NET NET_na,6028,0.023657770800627944,False,False,False,True,False
+Firefox_Backdoor_Drakon_In_Memory,suspect,A_PROC EXE_crashreporter DIR_firefox ARG_uuid_dmp EVENT_RECVFROM O_NET NET_na,5762,0.022613814756671898,False,False,False,True,False
+Firefox_Backdoor_Drakon_In_Memory,suspect,A_PROC EXE_console_kit_daemon DIR_sbin FLAG_no_daemon EVENT_SENDMSG O_NET NET_na,5734,0.02250392464678179,False,False,False,True,False
+Firefox_Backdoor_Drakon_In_Memory,suspect,A_PROC EXE_firefox DIR_firefox FLAG_contentproc FLAG_childid_N_1 FLAG_isforbrowser FLAG_intprefs_L_33_64 FLAG_boolprefs_L_129p FLAG_stringprefs_L_5_8 EVENT_RECVMSG O_NET NET_na,5728,0.02248037676609105,False,False,False,True,False
+Firefox_Backdoor_Drakon_In_Memory,suspect,A_PROC EXE_firefox DIR_firefox ARG_firefox EVENT_RECVFROM O_NET NET_na,4642,0.018218210361067504,False,False,False,True,False
+Firefox_Backdoor_Drakon_In_Memory,suspect,A_PROC EXE_networkmanager DIR_sbin EVENT_RECVMSG O_NET NET_na,2076,0.00814756671899529,False,False,False,True,False
+Firefox_Backdoor_Drakon_In_Memory,malicious,A_PROC EXE_fluxbox DIR_bin EVENT_RECVFROM O_NET NET_na,24219,0.9590163934426229,True,True,False,True,False
+Firefox_Backdoor_Drakon_In_Memory,malicious,A_PROC EXE_fluxbox DIR_bin EVENT_RECVFROM O_NET IP_141_43_176_203,442,0.01750217787281223,False,False,True,False,False
+Firefox_Backdoor_Drakon_In_Memory,malicious,A_PROC EXE_firefox DIR_firefox ARG_firefox EVENT_RECVFROM O_NET IP_146_153_68_151,143,0.005662469311792192,False,False,True,False,False
+Firefox_Backdoor_Drakon_In_Memory,malicious,A_PROC EXE_profile DIR_admin EVENT_RECVFROM O_NET IP_161_116_88_72,70,0.00277183812465352,False,False,True,False,False
+Firefox_Backdoor_Drakon_In_Memory,malicious,A_PROC EXE_fluxbox DIR_bin EVENT_OPEN O_FILE ROOT_etc DIR_etc PATH_ld_so,43,0.0017027005622871625,False,True,False,False,True
+Firefox_Backdoor_Drakon_In_Memory,malicious,A_PROC EXE_firefox DIR_firefox ARG_firefox EVENT_SENDTO O_NET IP_146_153_68_151,42,0.001663102874792112,False,False,True,False,False
+Firefox_Backdoor_Drakon_In_Memory,malicious,A_PROC EXE_clean DIR_admin EVENT_RECVFROM O_NET IP_161_116_88_72,37,0.0014651144373168607,False,False,True,False,False
+Firefox_Backdoor_Drakon_In_Memory,malicious,A_PROC EXE_fluxbox DIR_bin EVENT_SENDMSG O_NET NET_na,34,0.0013463213748317099,False,True,False,True,False
+Firefox_Backdoor_Drakon_In_Memory,malicious,A_PROC EXE_clean DIR_admin ARG_deleted ARG_clean EVENT_SENDTO O_NET IP_161_116_88_72,32,0.0012671259998416093,False,False,True,False,False
+Firefox_Backdoor_Drakon_In_Memory,malicious,A_PROC EXE_fluxbox DIR_bin EVENT_CONNECT O_NET NET_na,27,0.0010691375623663579,False,True,False,True,False

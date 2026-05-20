@@ -1,0 +1,19 @@
+code,status,node_type,short_name,full_label,weighted_degree
+F1,malicious_only,file,passwordfile.dat,/etc/firefox/native-messaging-hosts/passwordfile.dat,26.0
+F2,benign_only,file,recovery.js.tmp,/home/admin/.mozilla/firefox/pe11scpa.default/sessionstore-backups/recovery.js.tmp,2.0
+F3,benign_only,file,recovery.js.tmp,/home/admin/.mozilla/firefox/pe11scpa.default/sessionstore-backups/recovery.js.tmp,2.0
+F4,benign_only,file,recovery.js.tmp,/home/admin/.mozilla/firefox/pe11scpa.default/sessionstore-backups/recovery.js.tmp,2.0
+F5,benign_only,file,recovery.js.tmp,/home/admin/.mozilla/firefox/pe11scpa.default/sessionstore-backups/recovery.js.tmp,2.0
+N1,malicious_only,netflow,141.43.176.203,141.43.176.203,172.0
+N2,malicious_only,netflow,146.153.68.151,146.153.68.151,164.0
+N3,malicious_only,netflow,141.43.176.203,141.43.176.203,159.0
+N4,malicious_only,netflow,149.52.198.23,149.52.198.23,70.0
+N5,malicious_only,netflow,161.116.88.72,161.116.88.72,51.0
+P1,malicious_only,process,firefox,/home/admin/Downloads/firefox/firefox /usr/bin/firefox,178.0
+P2,malicious_only,process,firefox,/home/admin/Downloads/firefox/firefox /usr/bin/firefox,163.0
+P3,malicious_only,process,gtcache,/etc/firefox/native-messaging-hosts/gtcache ./gtcache,105.0
+P4,malicious_only,process,mail,/var/log/mail /var/log/mail,74.0
+P5,malicious_only,process,profile,/home/admin/profile /home/admin/profile,51.0
+P6,malicious_only,process,dash,/bin/dash /bin/sh -c ./gtcache &>/dev/null &,38.0
+P7,malicious_only,process,firefox,/home/admin/Downloads/firefox/firefox /usr/bin/firefox,6.0
+P8,benign_only,process,firefox,/home/admin/Downloads/firefox/firefox /usr/bin/firefox,4000.0

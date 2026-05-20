@@ -1,0 +1,378 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{hyperref}
+\usepackage{xcolor}
+
+\title{TFLR-CSSM: Explainable Streaming Low-Rank Residuals for Online Provenance Intrusion Detection}
+\author{Project draft for TFLR-main}
+\date{Draft generated on 2026-05-10}
+
+\newcommand{\method}{TFLR-CSSM}
+\newcommand{\dataset}[1]{\texttt{\detokenize{#1}}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Provenance-based intrusion detection systems (PIDS) must identify sparse attack entities in large audit streams while preserving forensic evidence for later investigation. Many high-performing provenance systems are evaluated as static or batched graph detectors, or report time-window and graph-level metrics that are not directly equivalent to real-time node alerts. This draft presents \method{}, a leakage-free streaming detector that separates two outputs: (i) stopping-time online node alerts emitted during the test stream from validation-calibrated risk, and (ii) a final forensic node ranking computed after the stream from causal states only. The method uses a compact low-rank reconstruction model, online residual aggregation, causal chain evidence, adaptive memory, and activity pressure to reduce high-volume benign false positives. On the current DARPA E3 experiments, the best online alert streams are strongest on \dataset{CADETS_E3} and \dataset{THEIA_E3}, while \dataset{CLEARSCOPE_E3} remains the main unresolved failure mode. The current per-dataset forensic bests are \dataset{THEIA_E3} AdaptiveMemory with TP/FP/FN = 91/908/27, \dataset{CADETS_E3} MidRankGate with 49/719/23, and \dataset{CLEARSCOPE_E3} TailRerankSuppressor with full recall only at a high false-positive budget. The paper-ready contribution is therefore not a claim that one model already beats all dataset-specific bests, but a unified, explainable, online evaluation protocol and a small-state detector that reports both real-time alert performance and final investigation ranking.
+\end{abstract}
+
+\section{Introduction}
+
+Endpoint audit logs and whole-system provenance graphs record process, file, network, and IPC interactions at very high volume. Advanced persistent threats (APTs) usually affect only a small subset of entities, but their evidence is distributed over time: a suspicious process may first read a file, later load code, and finally communicate through a network endpoint. A useful PIDS should therefore satisfy four properties.
+
+\begin{enumerate}
+  \item \textbf{Streaming inference.} Each event must be scored in arrival or timestamp order. The detector may update causal state, but it must not inspect future test events before emitting an alert.
+  \item \textbf{Explainable alerts.} Each alert should expose the residual, chain, memory, activity, and calibration evidence that caused the node to cross the threshold.
+  \item \textbf{Leakage-free calibration.} Thresholds and hyperparameters must be selected from train/validation distributions, not from malicious ground truth, test rankings, attack windows, or test-wide statistics.
+  \item \textbf{Separate real-time and forensic objectives.} A live SOC needs stopping-time alerts, while an analyst also benefits from a final ranked list after the stream. These are related but not identical tasks.
+\end{enumerate}
+
+This project originally produced a final ranked CSV after processing a test stream. That is useful for forensic evaluation, but it should not be described as real-time alerting. The current implementation explicitly separates:
+
+\begin{itemize}
+  \item \texttt{online\_node\_alerts.csv}: real-time node alerts emitted immediately when the current online risk crosses a validation-calibrated threshold.
+  \item \texttt{eval\_tflr\_lowrank\_ranked.csv}: final forensic/evaluation ranking produced after the stream from causal states accumulated online.
+\end{itemize}
+
+The rest of this draft describes \method{}, summarizes the current best project results, and compares the evaluation protocol with recent PIDS work from IEEE S\&P, USENIX Security, NDSS, and ACM CCS-adjacent provenance security literature. The comparison is intentionally conservative: prior papers often use different datasets, metrics, alert levels, batching assumptions, and investigation targets, so their numbers are not direct apples-to-apples baselines.
+
+\section{Problem Definition and Protocol}
+
+Let the audit stream be
+\[
+  \mathcal{E} = \{e_1,e_2,\ldots,e_T\}, \quad
+  e_t = (u_t, a_t, v_t, \tau_t, m_t),
+\]
+where $u_t$ and $v_t$ are endpoint entities, $a_t$ is the relation/action type, $\tau_t$ is the timestamp, and $m_t$ contains metadata tokens. At time $t$, the detector observes only $\{e_i:i\le t\}$ and causal states derived from them. It emits an online node alert for node $v$ at the first stopping time
+\[
+  \tau_v = \inf \{t: R_t(v) \ge \theta_{\mathrm{val}}\},
+\]
+where $R_t(v)$ is the online risk and $\theta_{\mathrm{val}}$ is selected on validation data before test evaluation.
+
+\paragraph{Online evaluation.}
+Online performance is computed from the emitted alert file after inference finishes and labels are loaded for evaluation only. The primary live artifact is the full emitted alert stream. The project also writes a prefix sweep over the first $K$ emitted alerts; this prefix sweep is diagnostic and must not be used to tune the live threshold from test labels.
+
+\paragraph{Forensic evaluation.}
+After the stream, each node has a causal evidence state $Z_T(v)$. The final ranking score $S_T(v)$ is computed from $Z_T(v)$ and written to a ranked CSV. Top-$k$ forensic metrics are post-stream evaluation metrics. They are not live alert thresholds.
+
+\section{Method}
+
+\subsection{Streaming Event Representation}
+
+Each event is hashed into a sparse feature vector $x_t\in\mathbb{R}^d$. The feature map intentionally avoids attack-specific strings and test-label-derived tokens. It contains relation type, coarse endpoint type, direction, compact semantic buckets, and bounded identity buckets. The training matrix is
+\[
+  X_{\mathrm{train}} =
+  \begin{bmatrix}
+  x_1^\top \\
+  x_2^\top \\
+  \vdots \\
+  x_n^\top
+  \end{bmatrix}.
+\]
+A rank-$r$ low-rank model with $r=8$ in the current paper-facing profile approximates benign structure:
+\[
+  X_{\mathrm{train}}\approx U V^\top,\quad
+  U\in\mathbb{R}^{n\times r},\quad V\in\mathbb{R}^{d\times r}.
+\]
+At inference time, event $x_t$ is reconstructed by projecting onto the fixed low-rank benign basis. The residual score is
+\[
+  \rho_t = \lVert x_t-\hat{x}_t\rVert_1
+  \quad\text{or a calibrated robust variant.}
+\]
+
+\subsection{Causal Evidence Families}
+
+For each endpoint node $v$ touched by event $e_t$, \method{} updates bounded online states after scoring the event. The main evidence families are:
+
+\begin{align}
+  D_t(v) &: \text{direct low-rank residual evidence},\\
+  C_t(v) &: \text{benign chain-profile rarity},\\
+  A_t(v) &: \text{association discrepancy between endpoints and actions},\\
+  M_t(v) &: \text{adaptive-memory shift from benign prototypes},\\
+  G_t(v) &: \text{compact causal-chain support},\\
+  P_t(v) &: \text{activity-only pressure for high-volume weak-evidence nodes}.
+\end{align}
+
+The key design change from the failed first CSSM profile is that semantic rarity alone is not treated as compact causal support. A node with many rare-looking semantic buckets but no chain, association, or memory evidence should be penalized rather than rescued.
+
+\subsection{Online Node Risk}
+
+The online risk is updated with exponential time decay:
+\[
+\begin{aligned}
+  \tilde{R}_t(v)
+    &= \lambda(\Delta t)R_{t-1}(v)
+       + w_D D_t(v)
+       + w_C C_t(v)
+       + w_A A_t(v)
+       + w_M M_t(v)
+       + w_G G_t(v)\\
+    &\quad - w_P P_t(v),\\
+  R_t(v) &= \max(0,\tilde{R}_t(v)).
+\end{aligned}
+\]
+The threshold is fixed before the test stream:
+\[
+  \theta_{\mathrm{val}} =
+  Q_{0.999}\bigl(\{R_{\mathrm{val}}(v)\}\bigr)
+\]
+in the current online configuration. The emitted alert row contains the node, timestamp, score, threshold, event identity, component contributions, and activity pressure.
+
+\subsection{Final Forensic Ranking}
+
+The final forensic score is computed after the stream from states that were updated causally:
+\[
+  S_T(v) =
+    \alpha_1 \max_t D_t(v)
+  + \alpha_2 \sum_t D_t(v)
+  + \alpha_3 C_T(v)
+  + \alpha_4 A_T(v)
+  + \alpha_5 M_T(v)
+  + \alpha_6 G_T(v)
+  - \alpha_7 P_T(v).
+\]
+This is a forensic ranking, not a real-time alert. It is still leakage-free because the state uses only current and past test events, and labels are loaded only after the ranking has been produced.
+
+\subsection{Concrete Matrix Example}
+
+Consider four streamed events and six interpretable feature groups:
+\[
+\text{features} =
+[\texttt{read},\texttt{connect},\texttt{chain},\texttt{rare\_assoc},
+ \texttt{memory\_shift},\texttt{high\_activity}].
+\]
+A small test matrix is
+\[
+X_{\mathrm{test}} =
+\begin{bmatrix}
+1&0&1&0&0&1\\
+0&1&1&0&0&1\\
+1&0&1&1&1&0\\
+0&1&1&1&1&0
+\end{bmatrix}.
+\]
+Rows 1--2 are benign high-activity behavior; rows 3--4 form a compact suspicious chain with rare association and memory shift. Suppose the benign low-rank model reconstructs
+\[
+\hat{X}_{\mathrm{test}} =
+\begin{bmatrix}
+0.9&0.1&0.8&0.0&0.0&0.9\\
+0.1&0.9&0.8&0.0&0.0&0.9\\
+0.8&0.2&0.7&0.0&0.1&0.1\\
+0.2&0.8&0.7&0.0&0.1&0.1
+\end{bmatrix}.
+\]
+Then the row-wise residuals are approximately
+\[
+\rho =
+\begin{bmatrix}
+0.5 & 0.5 & 2.7 & 2.7
+\end{bmatrix}.
+\]
+Let the event-node incidence matrix over nodes
+[\texttt{benign\_proc}, \texttt{cache\_file}, \texttt{attack\_proc}, \texttt{secret\_file}, \texttt{ip}]
+be
+\[
+H =
+\begin{bmatrix}
+1&1&0&0&0\\
+1&0&0&0&1\\
+0&0&1&1&0\\
+0&0&1&0&1
+\end{bmatrix}.
+\]
+The naive post-stream residual aggregation would be
+\[
+H^\top\rho^\top =
+\begin{bmatrix}
+1.0&0.5&5.4&2.7&3.2
+\end{bmatrix}^\top.
+\]
+This already suggests that \texttt{attack\_proc} is suspicious, but \texttt{ip} also receives benign and malicious traffic residuals. The CSSM risk therefore does not rely only on residual sums. At each event, it asks whether residual evidence is accompanied by at least one compact causal family:
+\[
+\text{compact}(e_t,v) =
+\mathbb{1}[C_t(v)+A_t(v)+M_t(v)+G_t(v)\ge 2].
+\]
+For rows 1--2, \texttt{high\_activity}=1 but compact evidence is absent, so $P_t(v)$ suppresses the benign high-activity process. For rows 3--4, rare association and memory shift co-occur, so the attack process accumulates positive risk and can cross $\theta_{\mathrm{val}}$ online before the full stream ends. The final forensic ranking then preserves the same causal evidence for analyst review.
+
+\section{Experiments}
+
+\subsection{Datasets and Metrics}
+
+The current project evaluation uses DARPA E3 provenance datasets: \dataset{CADETS_E3}, \dataset{THEIA_E3}, and \dataset{CLEARSCOPE_E3}. The reported node metrics are relaxed endpoint-node metrics used by the project: observed ground-truth abnormal endpoints count as true positives; benign endpoints from suspect events are ignored under relaxed false-positive counting. Strict metrics are also available in the JSON files but are not the primary table here.
+
+All thresholds and calibration statistics are derived from train/validation data. Test labels are used only after inference to compute TP, FP, FN, precision, recall, F1, and detection delay.
+
+\subsection{Online Real-Time Alert Performance}
+
+Table~\ref{tab:online} reports the best completed online alert streams currently available per dataset. These numbers evaluate \texttt{online\_node\_alerts.csv}. The ``all alerts'' columns correspond to the actual validation-threshold alert stream. The prefix columns are diagnostic summaries under a post-hoc alert budget over the already emitted stream; they are not live threshold tuning.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Current best completed online node-alert performance.}
+\label{tab:online}
+\begin{tabular}{llrrrrrrrrr}
+\toprule
+Dataset & Method & Alerts & TP & FP & FN & Prec. & Rec. & F1 & Median delay & Logs/s \\
+\midrule
+\dataset{CADETS_E3} & CSSM-EvidenceConj-V2 & 473 & 43 & 283 & 29 & 0.1319 & 0.5972 & 0.2161 & 0.000s & 1634 \\
+\dataset{THEIA_E3} & CSSM-EvidenceConj-V2 & 99 & 16 & 27 & 102 & 0.3721 & 0.1356 & 0.1988 & 0.013s & 1511 \\
+\dataset{CLEARSCOPE_E3} & CSSM-TailSketch16 & 3662 & 3 & 3334 & 38 & 0.0009 & 0.0732 & 0.0018 & 5484.967s & 1708 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\small
+\caption{Diagnostic prefix performance over emitted online alerts under the project FP budget.}
+\label{tab:online-prefix}
+\begin{tabular}{llrrrrrr}
+\toprule
+Dataset & Method & Prefix & TP & FP & FN & Prec. & Rec. \\
+\midrule
+\dataset{CADETS_E3} & CSSM-EvidenceConj-V2 & 400 & 43 & 239 & 29 & 0.1525 & 0.5972 \\
+\dataset{THEIA_E3} & CSSM-EvidenceConj-V2 & 99 & 16 & 27 & 102 & 0.3721 & 0.1356 \\
+\dataset{CLEARSCOPE_E3} & CSSM-TailSketch16 & 700 & 2 & 594 & 39 & 0.0034 & 0.0488 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The online result is meaningful but uneven. \dataset{CADETS_E3} has usable online recall under a few hundred alerts, and \dataset{THEIA_E3} has high precision but low recall. \dataset{CLEARSCOPE_E3} remains weak because the attack cluster is heavily masked by high-activity benign nodes; online alerting reduces alert volume compared with the failed canonical CSSM profile, but it does not yet recover enough malicious nodes early.
+
+\subsection{Final Forensic Ranking Performance}
+
+Table~\ref{tab:forensic-best} reports the strongest current per-dataset final forensic result under the project relaxed node metric. These are not necessarily online-capable methods. They identify the current best targets that a unified method must match.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Current per-dataset best final forensic ranking results.}
+\label{tab:forensic-best}
+\begin{tabular}{llrrrrrr}
+\toprule
+Dataset & Best method & Top-$k$ & TP & FP & FN & Prec. & Rec. \\
+\midrule
+\dataset{CADETS_E3} & MidRankGate & 1800 & 49 & 719 & 23 & 0.0638 & 0.6806 \\
+\dataset{THEIA_E3} & AdaptiveMemory & 28000 & 91 & 908 & 27 & 0.0911 & 0.7712 \\
+\dataset{CLEARSCOPE_E3} & TailRerankSuppressor & 100 & 1 & 67 & 40 & 0.0147 & 0.0244 \\
+\dataset{CLEARSCOPE_E3} & TailRerankSuppressor, full recall point & 18000 & 41 & 17127 & 0 & 0.0024 & 1.0000 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\dataset{CLEARSCOPE_E3} needs special interpretation. Its low-FP point is poor, but TailRerankSuppressor is still the most informative completed diagnostic because it moves the attack cluster much earlier: at top-3000 it reaches TP/FP/FN = 34/2378/7, whereas CSSM V2 reaches only 12/2482/29 at the same cutoff. This shows that the useful signal is not a larger model or global propagation; it is targeted suppression of high-activity benign pressure while preserving compact attack-chain evidence.
+
+\subsection{Unified CSSM Candidate}
+
+Table~\ref{tab:unified} reports the best completed unified CSSM-style results available across the three datasets. The unified method is most defensible as a paper method because it produces both online alerts and final rankings from the same causal state. It does not yet dominate the per-dataset forensic bests.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Completed unified CSSM-style final forensic results.}
+\label{tab:unified}
+\begin{tabular}{llrrrrrrr}
+\toprule
+Dataset & Unified profile & Top-$k$ & TP & FP & FN & Prec. & Rec. & Model MB \\
+\midrule
+\dataset{CADETS_E3} & CSSM-Canonical & 3000 & 50 & 891 & 22 & 0.0531 & 0.6944 & 4.15 \\
+\dataset{THEIA_E3} & CSSM-EvidenceConj-V2 & 26000 & 78 & 551 & 40 & 0.1240 & 0.6610 & 4.15 \\
+\dataset{CLEARSCOPE_E3} & CSSM-EvidenceConj-V2 & 100 & 1 & 69 & 40 & 0.0143 & 0.0244 & 4.14 \\
+\dataset{CLEARSCOPE_E3} & CSSM-EvidenceConj-V2, full recall point & 20000 & 41 & 19113 & 0 & 0.0021 & 1.0000 & 4.14 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The balanced conclusion is:
+
+\begin{itemize}
+  \item \textbf{Best online unified direction:} CSSM-EvidenceConj-V2, because validation-online-risk calibration fixes the canonical online false-positive explosion and produces explicit stopping-time alert files.
+  \item \textbf{Best final per-dataset methods:} AdaptiveMemory for \dataset{THEIA_E3}, MidRankGate for \dataset{CADETS_E3}, and TailRerankSuppressor diagnostics for \dataset{CLEARSCOPE_E3}.
+  \item \textbf{Most important remaining gap:} \dataset{CLEARSCOPE_E3} top-1000 benign suppression. The completed ActivityNormalizedChainDensity full run did not improve the low-FP point or restore the TailRerankSuppressor top-3000 attack-cluster lift, so it should remain disabled as a failed diagnostic.
+\end{itemize}
+
+\subsection{Comparison with Recent PIDS Literature}
+
+Table~\ref{tab:prior} compares the current project with recent top-venue PIDS and provenance-security systems. The main lesson is not that all prior work is offline. HOLMES, UNICORN, NODLINK, and FLASH all address runtime or online settings in different ways. The sharper distinction is that this project now reports both (i) validation-threshold stopping-time node alerts and (ii) post-stream forensic ranking from the same causal states, while keeping the model small and explanations explicit.
+
+\begin{longtable}{p{0.17\linewidth}p{0.15\linewidth}p{0.26\linewidth}p{0.34\linewidth}}
+\caption{Recent PIDS/provenance-security comparison. Metrics are not directly comparable because alert levels, datasets, batching, and evaluation protocols differ.}
+\label{tab:prior}\\
+\toprule
+Work & Venue & Reported operational/performance focus & Relation to this project \\
+\midrule
+\endfirsthead
+\toprule
+Work & Venue & Reported operational/performance focus & Relation to this project \\
+\midrule
+\endhead
+HOLMES & IEEE S\&P 2019 & Real-time APT detection through correlation of suspicious information flows. Focuses on correlating suspicious flows into attack stories. & Supports the multi-evidence conjunction idea: single residual spikes are weak; correlated causal evidence is stronger. Metrics and alert object are not the same as our node-level E3 stopping-time alerts. \\
+\addlinespace
+UNICORN & NDSS 2020 & Runtime provenance-based APT detector with graph sketching for long-running streams. & Motivates bounded sketch/state design. The project keeps a smaller low-rank model and explicit per-alert evidence; direct metric comparison is difficult. \\
+\addlinespace
+KAIROS & IEEE S\&P 2024 & Practical intrusion detection and investigation with whole-system provenance; reports strong E3 detection/investigation results using temporal provenance modeling. & Strong investigation baseline, but its public metrics are largely window/graph/investigation oriented rather than our exact online node stopping-time metric. Our contribution is explicit separation of online alerts and forensic rankings. \\
+\addlinespace
+FLASH & IEEE S\&P 2024 & Provenance-graph representation learning; reports high node-level precision/recall on DARPA E3, e.g., strong CADETS/THEIA results in its paper. & Much stronger node accuracy than current \method{} on several datasets, but it relies on graph representation learning and batching. \method{} is smaller, more transparent, and produces validation-threshold online alert rows. \\
+\addlinespace
+MAGIC & USENIX Security 2024/2025 & Masked graph representation learning for APT detection; reports very high entity-level precision/recall on E3-style datasets. & A strong offline/self-supervised graph-learning baseline. It shows the performance ceiling of graph representation learning, while \method{} targets lower-capacity streaming explanations. \\
+\addlinespace
+NODLINK & NDSS 2024 & Online fine-grained APT detection and investigation. Public abstract and evaluations report online STP-based node detection, with high recall and nontrivial node precision. & This is the closest online comparator. It is important not to claim that all prior PIDS are offline. The distinction is that our current project exposes both the live alert stream and the final ranked CSV under one evaluation artifact, with model size around 4--8 MB. \\
+\addlinespace
+ORTHRUS & USENIX Security 2025 & Efficient and robust APT detection through graph neural network explanation and edge/node attribution. Reports high attribution quality on DARPA E3 cases. & Shows that richer GNN explanations can improve attack attribution. \method{} is weaker in raw precision but simpler, bounded, and directly streaming in its alert state. \\
+\addlinespace
+CCS industrial provenance-EDR analyses & ACM CCS 2023 & Industrial viewpoint work highlights deployment gaps in provenance-based endpoint detection/response tools. & Reinforces why this project should report runtime, memory, model size, alert volume, and explicit evidence instead of only final ranking accuracy. \\
+\bottomrule
+\end{longtable}
+
+\section{Discussion}
+
+\paragraph{Effectiveness.}
+\method{} is effective as an evaluation and engineering framework because it fixes the earlier ambiguity between online alerts and final rankings. On \dataset{CADETS_E3}, online evidence conjunction emits 473 alerts with 43 relaxed TP and 283 FP. On \dataset{THEIA_E3}, it emits only 99 alerts with precision 0.3721, but misses many positives. On \dataset{CLEARSCOPE_E3}, current online recall and precision are both poor. The method is therefore not yet a state-of-the-art detector across all E3 datasets, but it is now a leakage-free and paper-defensible online detector with auditable outputs.
+
+\paragraph{Why CLEARSCOPE is hard.}
+The CLEARSCOPE attack nodes are buried behind benign high-residual and high-activity entities. Expanding model capacity to rank-16 or adding dense episode support did not solve the problem; those changes slowed inference and did not improve top-k placement. The only consistently useful signal was the TailRerankSuppressor phenomenon: compact causal evidence plus high-activity pressure can move the attack cluster earlier. Future work should find a streaming feature that separates top-1000 benign activity from compact attack-chain density without using labels or dataset-specific strings.
+
+\paragraph{Current best unified direction.}
+The best unified paper direction is CSSM-EvidenceConj-V2 plus validated activity pressure, not V3 dense episode support. V2 keeps the useful online threshold fix. Tail-pressure ideas should be represented as a general ActivityOnlyPressure term, not as a dataset-specific postprocess. ActivityNormalizedChainDensity was tested as a CLEARSCOPE candidate-band diagnostic, but the completed full run applied no boost to any candidate node and did not improve the forensic ranking. It should not be expanded to CADETS/THEIA or used as part of the unified method.
+
+\paragraph{Runtime and memory.}
+Completed full runs show roughly 1500--2600 test logs/s depending on dataset and profile. Stored model size is usually about 4.14 MB; the failed sketch16 enlargement remains under 10 MB but is not justified by performance. Process RSS can reach several GB because the implementation stores training samples, validation calibration states, node dictionaries, vector caches, and NumPy temporaries. This is an implementation footprint, not the stored model size. A paper should report both stored model size and peak RSS.
+
+\section{Conclusion}
+
+This draft positions \method{} as a streaming, explainable, leakage-free PIDS framework that reports two distinct outputs: real-time online node alerts and final forensic rankings. The current project results show strong engineering progress but also a clear scientific gap. \dataset{THEIA_E3} and \dataset{CADETS_E3} have usable online and final-ranking behavior, while \dataset{CLEARSCOPE_E3} remains dominated by benign high-activity false positives. The next valid improvement should be minimal and evidence-driven: preserve V2 online calibration, keep the small rank-8 model, keep activity pressure as a generic streaming term, and only add new CLEARSCOPE-motivated features if they are causal, validation-calibrated, explainable, and verified on all E3 datasets.
+
+\begin{thebibliography}{9}
+\bibitem{holmes2019}
+S. Milajerdi et al. HOLMES: Real-time APT Detection through Correlation of Suspicious Information Flows. IEEE Symposium on Security and Privacy, 2019. \url{https://www.ieee-security.org/TC/SP2019/program-papers.html}
+
+\bibitem{unicorn2020}
+X. Han et al. UNICORN: Runtime Provenance-Based Detector for Advanced Persistent Threats. NDSS, 2020. \url{https://www.ndss-symposium.org/ndss-paper/unicorn-runtime-provenance-based-detector-for-advanced-persistent-threats/}
+
+\bibitem{kairos2024}
+KAIROS: Practical Intrusion Detection and Investigation using Whole-system Provenance. IEEE Symposium on Security and Privacy, 2024. \url{https://spg.cs.ubc.ca/publication/2024-sp/}
+
+\bibitem{flash2024}
+FLASH: A Comprehensive Approach to Intrusion Detection via Provenance Graph Representation Learning. IEEE Symposium on Security and Privacy, 2024. \url{https://dartlab.org/assets/pdf/flash.pdf}
+
+\bibitem{magic2024}
+B. Jia et al. MAGIC: Detecting Advanced Persistent Threats via Masked Graph Representation Learning. USENIX Security, 2024/2025. \url{https://www.usenix.org/system/files/sec23winter-prepub-490-jia.pdf}
+
+\bibitem{nodlink2024}
+NODLINK: An Online System for Fine-Grained APT Attack Detection and Investigation. NDSS, 2024. \url{https://www.ndss-symposium.org/wp-content/uploads/2024-204-paper.pdf}
+
+\bibitem{orthrus2025}
+ORTHRUS: Towards Efficient and Robust APT Detection through Provenance Graph. USENIX Security, 2025. \url{https://tfjmp.org/publications/2025-usenixsec.pdf}
+
+\bibitem{ccs2023edr}
+F. Dong et al. Are We There Yet? An Industrial Viewpoint on Provenance-based Endpoint Detection and Response Tools. ACM CCS, 2023. \url{https://doi.org/10.1145/3576915.3616580}
+\end{thebibliography}
+
+\end{document}
