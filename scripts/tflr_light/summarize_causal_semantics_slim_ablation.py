@@ -42,11 +42,6 @@ BASE_SUMMARY_FIELDS = [
     "event_count",
     "event_ratio",
     "event_precision",
-    "confirmed_event_tp",
-    "confirmed_event_fp",
-    "confirmed_event_count",
-    "confirmed_event_ratio",
-    "confirmed_event_precision",
     "node_pool_topk_json",
     "runtime_elapsed_seconds",
     "throughput_events_per_second",
@@ -225,7 +220,6 @@ def _row_from_payload(payload: Mapping[str, Any], path: Path) -> dict[str, Any]:
     config = _mapping(payload.get("config"))
     metrics = _mapping(payload.get("primary_online_metrics"))
     event = _mapping(metrics.get("event_alerts"))
-    confirmed = _mapping(metrics.get("confirmed_event_alerts"))
     node_topk = _mapping(metrics.get("node_pool_topk"))
     runtime = _mapping(payload.get("runtime"))
     timing = _mapping(payload.get("timing"))
@@ -233,7 +227,6 @@ def _row_from_payload(payload: Mapping[str, Any], path: Path) -> dict[str, Any]:
     cache = _mapping(payload.get("cache"))
     events_scored = _number(runtime, "events_scored")
     event_ratio = _metric_ratio(event)
-    confirmed_ratio = _metric_ratio(confirmed)
 
     row: dict[str, Any] = {
         "dataset": _first_present(payload.get("dataset"), config.get("dataset")),
@@ -267,15 +260,6 @@ def _row_from_payload(payload: Mapping[str, Any], path: Path) -> dict[str, Any]:
         "event_count": _number(event, "count"),
         "event_ratio": event_ratio,
         "event_precision": _first_present(event.get("precision"), event_ratio, 0),
-        "confirmed_event_tp": _number(confirmed, "tp"),
-        "confirmed_event_fp": _number(confirmed, "fp"),
-        "confirmed_event_count": _number(confirmed, "count"),
-        "confirmed_event_ratio": confirmed_ratio,
-        "confirmed_event_precision": _first_present(
-            confirmed.get("precision"),
-            confirmed_ratio,
-            0,
-        ),
         "node_pool_topk_json": _json_string(node_topk),
         "runtime_elapsed_seconds": _number(runtime, "elapsed_seconds"),
         "throughput_events_per_second": _number(

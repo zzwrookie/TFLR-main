@@ -51,7 +51,7 @@ class ProcessSemanticConfig:
     path_parent_depth: int = 1
     package_namespace_segments: int = 2
     package_component_index: int = 2
-    semantic_sketch_latent_dim: int = 32
+    semantic_sketch_latent_dim: int = 64
     semantic_sketch_max_tokens: int = 48
     file_nll_max_tokens: int = 8
     audit_sample_limit: int = 5000
@@ -239,7 +239,7 @@ def load_process_semantic_config(path: str | os.PathLike[str]) -> ProcessSemanti
         path_parent_depth=_config_int(data, "path_parent_depth", 1),
         package_namespace_segments=_config_int(data, "package_namespace_segments", 2),
         package_component_index=_config_int(data, "package_component_index", 2),
-        semantic_sketch_latent_dim=_config_int(data, "semantic_sketch_latent_dim", 32),
+        semantic_sketch_latent_dim=_config_int(data, "semantic_sketch_latent_dim", 64),
         semantic_sketch_max_tokens=_config_int(data, "semantic_sketch_max_tokens", 48),
         file_nll_max_tokens=_config_int(data, "file_nll_max_tokens", 8),
         audit_sample_limit=_config_int(

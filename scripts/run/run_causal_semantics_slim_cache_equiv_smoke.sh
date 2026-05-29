@@ -30,7 +30,7 @@ EXPECTED_EVENT_ALERT_BUDGET="${EXPECTED_EVENT_ALERT_BUDGET:-10}"
 EXPECTED_ALERT_HORIZON_EVENTS="${EXPECTED_ALERT_HORIZON_EVENTS:-200}"
 PROGRESS_INTERVAL_EVENTS="${PROGRESS_INTERVAL_EVENTS:-1000}"
 DB_STREAM_MODE="${DB_STREAM_MODE:-auto}"
-EVENT_SCORE_MODE="${EVENT_SCORE_MODE:-sem_res}"
+EVENT_SCORE_MODE="${EVENT_SCORE_MODE:-res_only}"
 NODE_POOL_SCORE_MODE="${NODE_POOL_SCORE_MODE:-base_conf}"
 NODE_POOL_TOPK_VALUES="${NODE_POOL_TOPK_VALUES:-100,500,1000,3000}"
 DEFAULT_CACHE_DIR="${REPO_ROOT}/outputs/cache/causal_semantics_slim_equiv"
@@ -147,7 +147,6 @@ def output_summary(result_root: Path, tag: str) -> dict[str, Any]:
         name: raw_csv_digest(result_dir / name)
         for name in (
             "online_event_alerts.raw.csv",
-            "online_confirmed_event_alerts.raw.csv",
             "final_node_pool_alerts.raw.csv",
         )
     }

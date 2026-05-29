@@ -20,7 +20,7 @@ export CLAD_DB_PORT="${CLAD_DB_PORT:-5433}"
 : "${CLAD_DB_PASSWORD:?Set CLAD_DB_PASSWORD in the environment before running.}"
 
 DATASETS="${DATASETS:-CLEARSCOPE_E3 CADETS_E3 THEIA_E3}"
-EVENT_SCORE_MODES="${EVENT_SCORE_MODES:-sem_only res_only sem_res}"
+EVENT_SCORE_MODES="${EVENT_SCORE_MODES:-res_only}"
 NODE_POOL_SCORE_MODES="${NODE_POOL_SCORE_MODES:-base base_conf base_conf_repeat base_conf_chain}"
 RESULT_ROOT="${RESULT_ROOT:-${REPO_ROOT}/outputs/results/tflr_light}"
 LOG_DIR="${LOG_DIR:-${REPO_ROOT}/logs/causal_semantics_slim_ablation_1p2m}"
@@ -30,7 +30,7 @@ FETCH_SIZE="${FETCH_SIZE:-100000}"
 MAX_TRAIN_EVENTS="${MAX_TRAIN_EVENTS:-200000}"
 MAX_REF_EVENTS="${MAX_REF_EVENTS:-62748}"
 MAX_TEST_EVENTS="${MAX_TEST_EVENTS:-1200000}"
-EXPECTED_EVENT_ALERT_BUDGET="${EXPECTED_EVENT_ALERT_BUDGET:-1000}"
+EXPECTED_EVENT_ALERT_BUDGET="${EXPECTED_EVENT_ALERT_BUDGET:-100}"
 EXPECTED_ALERT_HORIZON_EVENTS="${EXPECTED_ALERT_HORIZON_EVENTS:-1200000}"
 EVENT_THRESHOLD_MODES="${EVENT_THRESHOLD_MODES:-budget}"
 EVENT_THRESHOLD_QUANTILE="${EVENT_THRESHOLD_QUANTILE:-0.999}"
@@ -88,7 +88,7 @@ run_one() {
     local extra_args=()
 
     out_tag="${dataset}_CAUSAL_SEMANTICS_SLIM_${event_mode}_${node_mode}_${threshold_mode}"
-    out_tag="${out_tag}_BUDGET1000_1P2M"
+    out_tag="${out_tag}_BUDGET100_1P2M"
     result_dir="${RESULT_ROOT}/${out_tag}"
     log_path="${LOG_DIR}/${out_tag}.log"
 

@@ -112,10 +112,10 @@ class ExportResidualSemanticTraceTest(unittest.TestCase):
         self.assertEqual(trace_row["dst_role"], "net|linux|netflow")
         self.assertEqual(
             trace_row["residual_text"],
-            "process browser firefox event_connect netflow",
+            "process browser firefox event_connect netflow ip_public_or_external 208_75_170_1",
         )
-        self.assertNotIn("ip_public_or_external", trace_row["residual_text"])
-        self.assertNotIn("208_75_170_1", trace_row["residual_text"])
+        self.assertIn("ip_public_or_external", trace_row["residual_text"])
+        self.assertIn("208_75_170_1", trace_row["residual_text"])
         self.assertNotIn("port_", trace_row["dst_role"])
 
     def test_write_trace_csv_with_fields_supports_malicious_pair_schema(self) -> None:

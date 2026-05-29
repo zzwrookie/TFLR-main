@@ -10,6 +10,8 @@ from tflr_light.process_semantics import (
     normalize_process_semantics,
     resolve_dataset_profile,
 )
+from tflr_light.cadets_semantics import freebsd_file_natural_tokens
+from tflr_light.theia_semantics import linux_file_natural_tokens, linux_process_natural_tokens
 
 
 class ProcessSemanticsTest(unittest.TestCase):
@@ -111,6 +113,22 @@ class ProcessSemanticsTest(unittest.TestCase):
         self.assertEqual(dhclient.nll_role, "process|linux|network_service")
         self.assertEqual(dhclient.residual_text, "process network_service dhclient")
 
+    def test_linux_raw_detail_file_examples_match_rule_doc(self) -> None:
+        self.assertEqual(
+            linux_file_natural_tokens("/tmp/tmux-1002"),
+            ("file", "tmp_file", "tmux_1002"),
+        )
+        self.assertEqual(
+            linux_file_natural_tokens("/proc/20432/oom_adj"),
+            ("file", "proc_file", "oom_adj"),
+        )
+
+    def test_linux_shell_wrapper_prefers_meaningful_script_argument(self) -> None:
+        self.assertEqual(
+            linux_process_natural_tokens("", "/bin/sh -c ./gtcache &>/dev/null &"),
+            ("process", "shell", "gtcache"),
+        )
+
     def test_freebsd_cmd_uses_coarse_label_and_cmd_detail(self) -> None:
         cfg = ProcessSemanticConfig(
             rules_version="v1",
@@ -145,6 +163,16 @@ class ProcessSemanticsTest(unittest.TestCase):
         self.assertEqual(lsof.residual_text, "process file_util lsof")
         self.assertEqual(vmstat.nll_role, "process|freebsd|system_monitor")
         self.assertEqual(vmstat.residual_text, "process system_monitor vmstat")
+
+    def test_freebsd_raw_detail_file_examples_match_rule_doc(self) -> None:
+        self.assertEqual(
+            freebsd_file_natural_tokens("/var/log/salt/minion"),
+            ("file", "system_log_file", "salt_minion"),
+        )
+        self.assertEqual(
+            freebsd_file_natural_tokens("/usr/home/user/eraseme/index.html"),
+            ("file", "user_home_file", "eraseme_index_html"),
+        )
 
     def test_v1_missing_required_field_uses_unknown_without_fallback(self) -> None:
         cfg = ProcessSemanticConfig(
@@ -222,6 +250,7 @@ class ProcessSemanticsTest(unittest.TestCase):
         self.assertEqual(resolve_dataset_profile("CADETS_E3", cfg), "freebsd")
         self.assertEqual(cfg.package_namespace_segments, 2)
         self.assertEqual(cfg.package_component_index, 2)
+        self.assertEqual(cfg.semantic_sketch_latent_dim, 64)
         self.assertIn("com.android.inputmethod.latin", cfg.audit_targets)
 
     def test_v2_coarse_nll_keeps_linux_natural_residual_identity(self) -> None:

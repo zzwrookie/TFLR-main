@@ -5,7 +5,7 @@ import re
 import shlex
 
 
-THEIA_SEMANTIC_RULES_VERSION = "theia_linux_semantics_v1"
+THEIA_SEMANTIC_RULES_VERSION = "theia_linux_raw_detail_v2"
 
 INTERNAL_ENV_CIDR = ipaddress.IPv4Network("128.55.12.0/24")
 PRIVATE_CIDRS = (
@@ -15,6 +15,94 @@ PRIVATE_CIDRS = (
 )
 ZERO_CIDR = ipaddress.IPv4Network("0.0.0.0/8")
 HOST_PSEUDO_PROCESS_RE = re.compile(r"^128\.55\.12\.\d+-m$", re.IGNORECASE)
+MISSING_DETAIL_VALUES = {"", "none", "null", "na", "n/a", "unknown", "path_none"}
+CONTEXT_GENERIC_BASENAMES = {
+    "index",
+    "index_html",
+    "index_shtml",
+    "minion",
+    "proc",
+    "files",
+    "file",
+    "img",
+    "images",
+    "template",
+    "cache",
+    "log",
+    "logs",
+    "fd",
+    "task",
+    "stat",
+    "cmdline",
+    "maps",
+    "environ",
+    "status",
+    "mounts",
+    "mountinfo",
+    "main_cpp",
+    "main_qml",
+    "build_gn",
+    "qmldir",
+    "include",
+    "readme",
+    "readme_md",
+    "init___py",
+    "manifest_json",
+    "doc",
+    "data",
+    "src",
+    "scripts",
+    "css",
+    "lib",
+    "resources",
+    "community",
+    "video",
+    "episode",
+    "cast",
+    "lc_messages",
+}
+PAYLOAD_LIKE_BASENAMES = {
+    "main",
+    "test",
+    "tmux_1002",
+    "vugefal",
+    "peja72ma",
+    "minions",
+    "xim",
+    "gtcache",
+    "pass_mgr",
+    "clean",
+    "profile",
+    "wdev",
+    "xdev",
+    "memtrace_so",
+}
+SHELL_INTERPRETERS = {
+    "python",
+    "python2",
+    "python2_7",
+    "python3",
+    "perl",
+    "ruby",
+    "bash",
+    "sh",
+    "dash",
+    "zsh",
+    "csh",
+    "tcsh",
+    "php",
+    "node",
+}
+SHELL_CONTROL_TOKENS = {
+    "-c",
+    "-e",
+    "-lc",
+    "-l",
+    "&",
+    "&&",
+    "||",
+    "|",
+}
 
 
 def is_theia_dataset(dataset: object) -> bool:
@@ -30,14 +118,106 @@ def normalize_token(value: object, max_len: int = 80) -> str:
     return (text or "unknown")[: max(int(max_len), 1)]
 
 
-def _first_command_token(cmd: object) -> str:
+def _is_missing_detail(value: object) -> bool:
+    return str(value or "").strip().lower() in MISSING_DETAIL_VALUES
+
+
+def _split_command(cmd: object) -> list[str]:
     raw = str(cmd or "").strip()
-    if not raw or raw.lower() in {"n/a", "na", "none", "null"}:
-        return ""
+    if not raw or raw.lower() in MISSING_DETAIL_VALUES:
+        return []
     try:
-        parts = shlex.split(raw)
+        return shlex.split(raw)
     except ValueError:
-        parts = raw.split()
+        return raw.split()
+
+
+def _raw_basename(value: object) -> str:
+    raw = str(value or "").strip()
+    if not raw:
+        return ""
+    return raw.rstrip("/").rsplit("/", 1)[-1]
+
+
+def _normalized_basename(value: object) -> str:
+    return normalize_token(_raw_basename(value), max_len=60) if str(value or "").strip() else ""
+
+
+def _parent_basename(path: object) -> str:
+    raw = str(path or "").strip().rstrip("/")
+    if "/" not in raw:
+        return ""
+    parent = raw.rsplit("/", 1)[0].rstrip("/")
+    if not parent:
+        return ""
+    return normalize_token(parent.rsplit("/", 1)[-1], max_len=60)
+
+
+def _is_numeric_pid_like(token: str) -> bool:
+    return bool(re.fullmatch(r"[0-9]+", str(token or "")))
+
+
+def _path_detail_token(path: object) -> str:
+    raw = str(path or "").strip()
+    if _is_missing_detail(raw):
+        return ""
+    lowered = raw.lower().rstrip("/")
+    if lowered == "0":
+        return "swapper"
+    if lowered == "/":
+        return "root"
+    if re.match(r"^/proc/[0-9]+(/|$)", lowered):
+        return _proc_file_detail(lowered)
+    basename = _normalized_basename(raw)
+    if not basename:
+        return ""
+    if basename in PAYLOAD_LIKE_BASENAMES:
+        return basename
+    parent = _parent_basename(raw)
+    if basename in CONTEXT_GENERIC_BASENAMES and parent and not _is_numeric_pid_like(parent):
+        return normalize_token(f"{parent}_{basename}", max_len=60)
+    return basename
+
+
+def _meaningful_command_arg(parts: list[str]) -> str:
+    for raw_arg in parts[1:]:
+        arg = str(raw_arg or "").strip()
+        if not arg or arg in SHELL_CONTROL_TOKENS:
+            continue
+        if arg.startswith("-") or "=" in arg:
+            continue
+        if arg.startswith((">", "2>", "&>")) or arg.endswith(("&", ";")):
+            continue
+        if "/" in arg or "." in arg:
+            token = _path_detail_token(arg) or _normalized_basename(arg)
+            if token:
+                return token
+    for raw_arg in parts[1:]:
+        arg = str(raw_arg or "").strip()
+        if not arg or arg in SHELL_CONTROL_TOKENS or arg.startswith("-"):
+            continue
+        token = normalize_token(arg, max_len=60)
+        if token and token != "unknown":
+            return token
+    return ""
+
+
+def _process_detail_token(path: object, cmd: object) -> str:
+    parts = _split_command(cmd)
+    executable = ""
+    if parts:
+        executable = normalize_token(parts[0].rsplit("/", 1)[-1].lstrip("-"), max_len=60)
+    if executable in SHELL_INTERPRETERS:
+        arg_token = _meaningful_command_arg(parts)
+        if arg_token:
+            return arg_token
+    if executable:
+        return executable
+    return _path_detail_token(path)
+
+
+def _first_command_token(cmd: object) -> str:
+    parts = _split_command(cmd)
     if not parts:
         return ""
     executable = parts[0].rsplit("/", 1)[-1].lstrip("-")
@@ -50,7 +230,7 @@ def _path_basename(path: object) -> str:
         return ""
     if raw == "0":
         return "swapper"
-    return normalize_token(raw.rstrip("/").rsplit("/", 1)[-1], max_len=60)
+    return _normalized_basename(raw)
 
 
 def _combined_text(path: object, cmd: object) -> str:
@@ -118,7 +298,7 @@ def linux_process_detail(path: object, cmd: object, label: str | None = None) ->
     """Return the THEIA Linux process residual detail token."""
     actual_label = label or classify_linux_process_nll(path, cmd)
     raw_path = str(path or "").strip()
-    token = _first_command_token(cmd) or _path_basename(raw_path)
+    token = _process_detail_token(raw_path, cmd)
     if actual_label == "unknown_process":
         return "unknown"
     if actual_label == "host_pseudo_process":
@@ -252,7 +432,8 @@ def linux_file_detail(path: object, label: str | None = None) -> str:
     """Return the THEIA Linux file residual detail token."""
     actual_label = label or classify_linux_file_nll(path)
     raw = str(path or "").strip().lower()
-    basename = raw.rstrip("/").rsplit("/", 1)[-1] if raw else ""
+    basename = _raw_basename(raw).lower() if raw else ""
+    detail = _path_detail_token(raw)
     if actual_label == "unknown_file":
         return "unknown"
     if actual_label == "filesystem_root":
@@ -263,128 +444,64 @@ def linux_file_detail(path: object, label: str | None = None) -> str:
     if actual_label == "proc_cmdline":
         return "cmdline"
     if actual_label == "browser_cache_file":
-        if "cache2/entries" in raw:
-            return "cache2_entries"
-        if "safebrowsing" in raw:
-            return "safebrowsing_cache"
-        if "sessionstore" in raw:
-            return "sessionstore"
-        if "xulstore" in raw:
-            return "xulstore"
-        if basename == "prefs.js":
-            return "prefs"
-        return "browser_cache"
+        return detail or "browser_cache"
     if actual_label == "browser_profile_file":
-        if "sessioncheckpoints" in raw:
-            return "session_checkpoints"
-        if "sessionstore" in raw:
-            return "sessionstore"
-        if "xulstore" in raw:
-            return "xulstore"
-        if basename == "prefs.js":
-            return "prefs"
-        return "profile_file"
+        return detail or "profile_file"
     if actual_label == "shared_memory_file":
-        if "chromium" in raw:
-            return "chromium_shm"
-        return "shm_other"
+        return detail or "shm_other"
     if actual_label == "proc_file":
-        return _proc_file_detail(raw)
+        return detail or "proc"
     if actual_label == "replay_log_file":
-        return "replay_record"
+        return detail or "replay_record"
     if actual_label == "pseudo_proc_file":
-        return "pseudo_proc"
+        return detail or "pseudo_proc"
     if actual_label == "user_download_file":
-        if "firefox" in raw:
-            return "firefox_download"
-        return "download_file"
+        return detail or "download_file"
     if actual_label == "user_source_or_dev_file":
-        if "/qt" in raw:
-            return "qt_source"
-        if "linux-lts" in raw or "linux" in raw:
-            return "linux_source"
-        if basename.endswith(".cpp"):
-            return "cpp_source"
-        if basename.endswith(".qml"):
-            return "qml_source"
-        return "dev_source"
+        return detail or "dev_source"
     if actual_label == "user_home_file":
-        return "home_file"
+        return detail or "home_file"
     if actual_label == "runtime_state_file":
-        if raw.startswith("/run/lock/"):
-            return "run_lock"
-        if raw.startswith("/run/user/"):
-            return "run_user"
-        if raw == "/run/utmp":
-            return "run_utmp"
-        return "runtime_state"
+        return detail or "runtime_state"
     if actual_label == "tmp_file":
-        return "tmp"
+        return detail or "tmp"
     if actual_label == "database_state_file":
-        if "/pg_stat_tmp/" in raw:
-            return "postgres_stat_tmp"
-        return "postgres_state"
+        return detail or "postgres_state"
     if actual_label == "system_cache_file":
-        if raw.startswith("/var/cache/man/"):
-            return "man_cache"
-        if raw.startswith("/var/cache/apt/"):
-            return "apt_cache"
-        return "system_cache"
+        return detail or "system_cache"
     if actual_label == "system_log_file":
-        if raw.startswith("/var/log/upstart/"):
-            return "upstart_log"
-        return "system_log"
+        return detail or "system_log"
     if actual_label == "var_state_file":
-        if raw.startswith("/var/lib/"):
-            return "var_lib"
-        if raw.startswith("/var/run/"):
-            return "var_run"
-        return "var_state"
+        return detail or "var_state"
     if actual_label == "system_config_file":
-        if basename in {"passwd", "group"}:
-            return basename
-        if raw.startswith("/etc/apt/"):
-            return "apt_config"
-        return "config_file"
+        return detail or "config_file"
     if actual_label == "native_library_file":
-        if raw.startswith("/usr/lib/"):
-            return "usr_lib_so"
-        if raw.startswith("/lib/"):
-            return "core_lib_so"
-        return "native_lib"
+        return detail or "native_lib"
     if actual_label == "system_binary_file":
-        return normalize_token(basename or "system_binary", max_len=60)
+        return detail or normalize_token(basename or "system_binary", max_len=60)
     if actual_label == "system_library_file":
-        return "usr_lib"
+        return detail or "usr_lib"
     if actual_label == "system_share_file":
-        if raw.startswith("/usr/share/app-install/"):
-            return "app_install_share"
-        return "usr_share"
+        return detail or "usr_share"
     if actual_label == "usr_file":
-        return "usr_file"
+        return detail or "usr_file"
     if actual_label == "core_binary_file":
-        return normalize_token(basename or "core_binary", max_len=60)
+        return detail or normalize_token(basename or "core_binary", max_len=60)
     if actual_label == "core_library_file":
-        return "core_lib"
+        return detail or "core_lib"
     if actual_label == "system_sbin_file":
-        return normalize_token(basename or "sbin_file", max_len=60)
+        return detail or normalize_token(basename or "sbin_file", max_len=60)
     if actual_label == "device_file":
-        if basename == "null":
-            return "null_device"
-        if basename == "urandom":
-            return "urandom"
-        return "device"
+        return detail or "device"
     if actual_label == "sysfs_file":
-        if "cpu" in raw:
-            return "cpu_sysfs"
-        return "sysfs"
+        return detail or "sysfs"
     if actual_label == "root_home_file":
-        return "root_home"
+        return detail or "root_home"
     if actual_label == "boot_file":
-        return "boot_file"
+        return detail or "boot_file"
     if actual_label == "relative_or_special_file":
-        return "relative_or_special"
-    return "other"
+        return detail or "relative_or_special"
+    return detail or "other"
 
 
 def _proc_file_detail(path: str) -> str:
@@ -470,9 +587,38 @@ def linux_netflow_nll_role(dst_addr: object, dst_port: object) -> str:
     return f"net|{linux_ip_scope(dst_addr)}|{linux_port_bucket(dst_port)}"
 
 
-def linux_netflow_natural_tokens(dst_addr: object) -> tuple[str, ...]:
+def linux_endpoint_detail_token(value: object, prefix: str = "") -> str:
+    """Return normalized THEIA endpoint detail with an optional direction prefix."""
+    addr = _parse_ipv4(value)
+    if addr is not None and addr not in ZERO_CIDR:
+        token = "_".join(str(addr).split("."))
+    else:
+        text = str(value or "").strip().lower()
+        if text in {"local", "localhost"}:
+            token = "local"
+        else:
+            token = ""
+    if not token:
+        return ""
+    return normalize_token(f"{prefix}{token}", max_len=80)
+
+
+def linux_netflow_natural_tokens(dst_addr: object, src_addr: object = "") -> tuple[str, ...]:
     """Return natural THEIA Linux netflow residual tokens."""
-    return ("netflow", linux_ip_scope(dst_addr), linux_exact_ip_token(dst_addr))
+    if linux_ip_scope(dst_addr) != "ip_unknown_or_zero":
+        return ("netflow", linux_ip_scope(dst_addr), linux_exact_ip_token(dst_addr))
+    fallback = linux_endpoint_detail_token(src_addr, prefix="src_")
+    if fallback:
+        return ("netflow", fallback)
+    return ("netflow",)
+
+
+def linux_netflow_detail_or_fixed_natural_tokens(
+    dst_addr: object,
+    src_addr: object = "",
+) -> tuple[str, ...]:
+    """Return THEIA netflow detail tokens when a concrete remote IP is present."""
+    return linux_netflow_natural_tokens(dst_addr, src_addr)
 
 
 def linux_netflow_fixed_nll_role() -> str:

@@ -81,7 +81,7 @@ def _stream_events(
                 cur.execute(
                     """
                     select src_node, src_index_id, operation, dst_node, dst_index_id,
-                        event_uuid, timestamp_rec
+                        event_uuid, timestamp_rec, _id
                     from event_table
                     where timestamp_rec >= %s and timestamp_rec < %s
                         and operation = any(%s)
@@ -93,7 +93,7 @@ def _stream_events(
                 cur.execute(
                     """
                     select src_node, src_index_id, operation, dst_node, dst_index_id,
-                        event_uuid, timestamp_rec
+                        event_uuid, timestamp_rec, _id
                     from event_table
                     where timestamp_rec >= %s and timestamp_rec < %s
                     order by timestamp_rec, _id
@@ -104,7 +104,7 @@ def _stream_events(
                 rows = cur.fetchmany(int(fetch_size))
                 if not rows:
                     break
-                for src_hash, src_idx, op, dst_hash, dst_idx, event_uuid, ts in rows:
+                for src_hash, src_idx, op, dst_hash, dst_idx, event_uuid, ts, db_id in rows:
                     if int(max_events) > 0 and produced >= int(max_events):
                         return
                     try:
@@ -157,6 +157,7 @@ def _stream_events(
                     yield {
                         "pos": next_event_index,
                         "event_index": next_event_index,
+                        "event_id": int(db_id),
                         "timestamp_ns": int(ts),
                         "process_idx": actor_idx,
                         "src_idx": actor_idx,

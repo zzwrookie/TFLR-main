@@ -16,7 +16,7 @@ process_residual_max_tokens: 8
 path_parent_depth: 1
 package_namespace_segments: 2
 package_component_index: 2
-semantic_sketch_latent_dim: 32
+semantic_sketch_latent_dim: 64
 semantic_sketch_max_tokens: 48
 file_nll_max_tokens: 8
 

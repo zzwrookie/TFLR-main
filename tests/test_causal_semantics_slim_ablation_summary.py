@@ -38,12 +38,6 @@ class CausalSemanticsSlimAblationSummaryTest(unittest.TestCase):
                         "fp": 8,
                         "ratio": 0.2,
                     },
-                    "confirmed_event_alerts": {
-                        "count": 4,
-                        "tp": 1,
-                        "fp": 3,
-                        "ratio": 0.25,
-                    },
                     "node_pool_topk": {
                         "top100": {
                             "count": 100,
@@ -110,10 +104,10 @@ class CausalSemanticsSlimAblationSummaryTest(unittest.TestCase):
         self.assertEqual(row["event_fp"], "8")
         self.assertEqual(row["event_count"], "10")
         self.assertEqual(row["event_ratio"], "0.2")
-        self.assertEqual(row["confirmed_event_tp"], "1")
-        self.assertEqual(row["confirmed_event_fp"], "3")
-        self.assertEqual(row["confirmed_event_count"], "4")
-        self.assertEqual(row["confirmed_event_ratio"], "0.25")
+        self.assertNotIn("confirmed_event_tp", row)
+        self.assertNotIn("confirmed_event_fp", row)
+        self.assertNotIn("confirmed_event_count", row)
+        self.assertNotIn("confirmed_event_ratio", row)
         self.assertEqual(row["node_top100_tp"], "3")
         self.assertEqual(row["node_top100_fp"], "97")
         self.assertEqual(row["node_top100_count"], "100")

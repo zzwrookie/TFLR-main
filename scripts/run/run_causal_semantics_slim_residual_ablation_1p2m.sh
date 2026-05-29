@@ -27,9 +27,7 @@ run_case() {
 
 case "${SUITE}" in
     CLEARSCOPE_SOURCE)
-        run_case "CLEARSCOPE_E3" "RESABL_SEM_ONLY_1P2M" "sem_only" "with_action" "hash_sketch" "budget"
         run_case "CLEARSCOPE_E3" "RESABL_RES_ONLY_1P2M" "res_only" "with_action" "hash_sketch" "budget"
-        run_case "CLEARSCOPE_E3" "RESABL_SEM_RES_1P2M" "sem_res" "with_action" "hash_sketch" "budget"
         ;;
     CONTEXT_RES_ONLY)
         run_case "CLEARSCOPE_E3 CADETS_E3 THEIA_E3" \
